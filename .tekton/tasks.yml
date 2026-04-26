@@ -1,0 +1,320 @@
+---
+# Tekton Tasks for CI/CD Pipeline
+
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup-workspace
+  namespace: default
+spec:
+  description: >-
+    Cleanup workspace by removing temporary files and directories
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+  steps:
+    - name: cleanup
+      image: alpine:3.14
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Starting workspace cleanup..."
+          # Remove Python cache directories
+          find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+          find . -type d -name .pytest_cache -exec rm -rf {} + 2>/dev/null || true
+          find . -type d -name .coverage -exec rm -rf {} + 2>/dev/null || true
+          find . -type f -name "*.pyc" -delete
+          find . -type f -name ".coverage" -delete
+          # Remove build artifacts
+          rm -rf build/ dist/ *.egg-info .eggs/
+          # Remove temporary files
+          rm -rf tmp/ temp/
+          echo "Cleanup completed successfully"
+          ls -la
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: lint-code
+  namespace: default
+spec:
+  description: >-
+    Lint Python code using flake8
+  params:
+    - name: FLAGS
+      description: Flags to pass to flake8
+      type: string
+      default: "--count --exit-zero --max-complexity=10 --max-line-length=127"
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+  steps:
+    - name: lint
+      image: python:3.9-slim
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Installing flake8..."
+          pip install flake8 -q
+          echo "Running flake8 linting..."
+          flake8 src $(params.FLAGS) --statistics
+          echo "Linting completed"
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: run-unit-tests
+  namespace: default
+spec:
+  description: >-
+    Run unit tests using nose and pytest
+  params:
+    - name: PYTEST_ARGS
+      description: Arguments for pytest
+      type: string
+      default: "-v --cov=src --cov-report=term-missing"
+    - name: NOSE_ARGS
+      description: Arguments for nose
+      type: string
+      default: "--with-xunit --with-xcoverage --cover-package=src"
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+  steps:
+    - name: install-dependencies
+      image: python:3.9-slim
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Installing test dependencies..."
+          pip install -q nose nose-cov pytest pytest-cov
+          if [ -f requirements.txt ]; then
+            pip install -q -r requirements.txt
+          fi
+
+    - name: run-nose-tests
+      image: python:3.9-slim
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Running unit tests with nose..."
+          nosetests tests/ $(params.NOSE_ARGS) 2>&1 | tee nose-test-results.txt
+          echo "Nose tests completed"
+
+    - name: run-pytest-tests
+      image: python:3.9-slim
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Running unit tests with pytest..."
+          pytest tests/ $(params.PYTEST_ARGS) 2>&1 | tee pytest-test-results.txt
+          echo "Pytest tests completed"
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: build-docker-image
+  namespace: default
+spec:
+  description: >-
+    Build and push a Docker image
+  params:
+    - name: DOCKERFILE
+      description: The path to the Dockerfile
+      type: string
+      default: "Dockerfile"
+    - name: REGISTRY
+      description: Container registry URL
+      type: string
+      default: "docker.io"
+    - name: IMAGE_NAME
+      description: Image name
+      type: string
+    - name: IMAGE_TAG
+      description: Image tag
+      type: string
+      default: "latest"
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+    - name: docker-credentials
+      description: Docker registry credentials
+  steps:
+    - name: build-image
+      image: docker:20.10
+      workingDir: $(workspaces.workspace.path)
+      volumeMounts:
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+      command:
+        - sh
+        - -c
+        - |
+          echo "Building Docker image..."
+          docker build -f $(params.DOCKERFILE) -t $(params.REGISTRY)/$(params.IMAGE_NAME):$(params.IMAGE_TAG) .
+          echo "Docker image built successfully"
+          docker images | grep $(params.IMAGE_NAME)
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: deploy-to-openshift
+  namespace: default
+spec:
+  description: >-
+    Deploy application to OpenShift cluster
+  params:
+    - name: KUBE_CONFIG
+      description: Kubernetes config file
+      type: string
+      default: "/root/.kube/config"
+    - name: DEPLOYMENT_FILE
+      description: Kubernetes deployment manifest
+      type: string
+      default: "deployment/deployment.yml"
+    - name: NAMESPACE
+      description: OpenShift namespace
+      type: string
+      default: "default"
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+  steps:
+    - name: deploy
+      image: openshift/origin-cli:latest
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Deploying to OpenShift..."
+          # Login ke OpenShift cluster
+          oc login --server=$OPENSHIFT_SERVER --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
+          # Create namespace jika belum ada
+          oc create namespace $(params.NAMESPACE) --dry-run=client -o yaml | oc apply -f -
+          # Apply deployment manifest
+          oc apply -f $(params.DEPLOYMENT_FILE) -n $(params.NAMESPACE)
+          # Verify deployment
+          oc rollout status deployment/ecommerce-app -n $(params.NAMESPACE)
+          echo "Deployment completed"
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: run-integration-tests
+  namespace: default
+spec:
+  description: >-
+    Run integration tests after deployment
+  workspaces:
+    - name: workspace
+      description: The shared workspace
+  steps:
+    - name: test-endpoints
+      image: python:3.9-slim
+      workingDir: $(workspaces.workspace.path)
+      command:
+        - sh
+        - -c
+        - |
+          echo "Running integration tests..."
+          pip install -q requests pytest
+          pytest tests/integration/ -v
+          echo "Integration tests completed"
+
+---
+# Tekton Pipeline yang menggabungkan semua tasks
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: ecommerce-cicd-pipeline
+  namespace: default
+spec:
+  description: >-
+    Complete CI/CD Pipeline for E-Commerce Application
+  workspaces:
+    - name: shared-workspace
+    - name: docker-credentials
+  tasks:
+    # Cleanup workspace
+    - name: cleanup
+      taskRef:
+        name: cleanup-workspace
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace
+
+    # Lint code
+    - name: lint
+      runAfter:
+        - cleanup
+      taskRef:
+        name: lint-code
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace
+
+    # Run unit tests
+    - name: tests
+      runAfter:
+        - lint
+      taskRef:
+        name: run-unit-tests
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace
+
+    # Build Docker image
+    - name: build
+      runAfter:
+        - tests
+      taskRef:
+        name: build-docker-image
+      params:
+        - name: IMAGE_NAME
+          value: "ecommerce-app"
+        - name: IMAGE_TAG
+          value: "latest"
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace
+        - name: docker-credentials
+          workspace: docker-credentials
+
+    # Deploy to OpenShift
+    - name: deploy
+      runAfter:
+        - build
+      taskRef:
+        name: deploy-to-openshift
+      params:
+        - name: NAMESPACE
+          value: "ecommerce"
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace
+
+    # Run integration tests
+    - name: integration-tests
+      runAfter:
+        - deploy
+      taskRef:
+        name: run-integration-tests
+      workspaces:
+        - name: workspace
+          workspace: shared-workspace

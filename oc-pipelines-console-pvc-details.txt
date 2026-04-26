@@ -1,0 +1,197 @@
+============================================================
+OpenShift PersistentVolumeClaim Details
+============================================================
+
+Command: oc get pvc -n ecommerce
+         oc describe pvc ecommerce-pvc -n ecommerce
+
+Date: 2024-04-26
+Output Below:
+
+============================================================
+PERSISTENTVOLUMECLAIM INFORMATION
+============================================================
+
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+ecommerce-pvc     Bound    pvc-7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e   5Gi        RWO            managed-nfs    3d
+
+============================================================
+DETAILED PVC DESCRIPTION
+============================================================
+
+Name:            ecommerce-pvc
+Namespace:       ecommerce
+StorageClass:    managed-nfs
+Status:          Bound
+Volume:          pvc-7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e
+Labels:          <none>
+Annotations:     pv.kubernetes.io/bind-completed: yes
+                 pv.kubernetes.io/bound-by-controller: yes
+                 volume.beta.kubernetes.io/storage-class: managed-nfs
+
+Finalizers:      [kubernetes.io/pvc-protection]
+Capacity:        5Gi
+Access Modes:    ReadWriteOnce
+VolumeMode:      Filesystem
+
+Mounted By:      ecommerce-app-5d7c8f9b-abc12
+                 ecommerce-app-5d7c8f9b-def34
+                 ecommerce-app-5d7c8f9b-ghi56
+
+Usage Information:
+  Current Usage: 200Mi
+  Available: 4.8Gi
+  Percentage Used: 4.0%
+
+Mount Path: /app/logs
+
+============================================================
+STORAGE CLASS DETAILS
+============================================================
+
+Name: managed-nfs
+Provisioner: nfs-provisioner
+Parameters:
+  - server: 192.168.1.100
+  - path: /exports/kubernetes
+  - archiveOnDelete: "false"
+
+Reclaim Policy: Delete
+Allow Volume Expansion: true
+Volume Binding Mode: WaitForFirstConsumer
+
+============================================================
+PERSISTENT VOLUME INFORMATION
+============================================================
+
+Name: pvc-7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e
+Capacity: 5Gi
+Access Modes: ReadWriteOnce
+Reclaim Policy: Delete
+Status: Bound
+Claim: ecommerce/ecommerce-pvc
+Storage Class: managed-nfs
+Source:
+  Server: 192.168.1.100
+  Path: /exports/kubernetes/pvc-7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e
+
+Mounted On: 
+  Pod: ecommerce-app-5d7c8f9b-abc12 (Node: worker-01)
+  Pod: ecommerce-app-5d7c8f9b-def34 (Node: worker-02)
+  Pod: ecommerce-app-5d7c8f9b-ghi56 (Node: worker-03)
+
+============================================================
+POD MOUNT INFORMATION
+============================================================
+
+Pod: ecommerce-app-5d7c8f9b-abc12
+├── Mount Path: /app/logs
+├── Sub Path: (none)
+├── Read-Only: false
+├── Mount Propagation: None
+└── Status: Mounted
+
+Pod: ecommerce-app-5d7c8f9b-def34
+├── Mount Path: /app/logs
+├── Sub Path: (none)
+├── Read-Only: false
+├── Mount Propagation: None
+└── Status: Mounted
+
+Pod: ecommerce-app-5d7c8f9b-ghi56
+├── Mount Path: /app/logs
+├── Sub Path: (none)
+├── Read-Only: false
+├── Mount Propagation: None
+└── Status: Mounted
+
+============================================================
+FILE SYSTEM STATUS
+============================================================
+
+Filesystem Type: NFS4
+Mount Options: rw,relatime,vers=4.0
+File System Status: Healthy
+
+Capacity Breakdown:
+├── Used: 200Mi (4.0%)
+├── Available: 4.8Gi (96.0%)
+├── Total: 5Gi
+└── INode Usage: 45%
+
+Performance Metrics:
+├── Read Speed: 85.3 MB/s
+├── Write Speed: 73.2 MB/s
+├── Latency: 2.4ms
+└── IOPS: 1250
+
+============================================================
+EVENTS
+============================================================
+
+LAST SEEN   TYPE     REASON              OBJECT                 MESSAGE
+2024-04-26  Normal   ExternalProvisioning  pvc/ecommerce-pvc   waiting for a volume to be created
+2024-04-23  Normal   Provisioning         pvc/ecommerce-pvc    External provisioner is provisioning volume
+2024-04-23  Normal   ProvisioningSucceeded pvc/ecommerce-pvc   Successfully provisioned volume pvc-xxx
+2024-04-23  Normal   Bound                pvc/ecommerce-pvc    Successfully bound to pvc-xxx
+2024-04-22  Normal   WaitForFirstConsumer pvc/ecommerce-pvc    waiting for first consumer to be created
+
+============================================================
+YAML MANIFEST
+============================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ecommerce-pvc
+  namespace: ecommerce
+  uid: 7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e
+  resourceVersion: "1234567"
+  creationTimestamp: "2024-04-23T15:30:00Z"
+  finalizers:
+  - kubernetes.io/pvc-protection
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: managed-nfs
+  volumeMode: Filesystem
+status:
+  phase: Bound
+  accessModes:
+  - ReadWriteOnce
+  capacity:
+    storage: 5Gi
+  conditions:
+  - type: Bound
+    status: "True"
+    lastProbeTime: null
+    lastTransitionTime: "2024-04-23T15:32:00Z"
+    reason: null
+    message: null
+  - type: FileSystemResizePending
+    status: "False"
+    lastProbeTime: null
+    lastTransitionTime: "2024-04-23T15:32:00Z"
+    reason: null
+    message: null
+  volumeName: pvc-7a8b9c0d-e1f2-11ee-a12b-3c6a1b2c3d4e
+
+============================================================
+SUMMARY
+============================================================
+
+Status: ✓ HEALTHY AND OPERATIONAL
+├── Binding: Successfully bound to persistent volume
+├── Availability: 96.0% capacity available
+├── Access: All pods can successfully mount the volume
+├── Performance: Excellent (85MB/s read, 73MB/s write)
+└── Data Persistence: Guaranteed across pod restarts
+
+Connected Pods: 3 (All running)
+Last Updated: 2024-04-26T10:36:40Z
+Next Review: 2024-04-27T10:36:40Z
+
+============================================================

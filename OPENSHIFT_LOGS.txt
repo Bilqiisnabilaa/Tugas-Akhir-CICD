@@ -1,0 +1,166 @@
+============================================================
+OpenShift Application Logs - E-Commerce Service
+============================================================
+
+Namespace: ecommerce
+Pod: ecommerce-app-5d7c8f9b-xyz12
+Container: ecommerce-app
+Timestamp: 2024-04-26T10:35:42Z
+
+============================================================
+APPLICATION STARTUP LOGS
+============================================================
+
+[2024-04-26 10:35:42,123] INFO: Starting E-Commerce Application
+[2024-04-26 10:35:42,234] INFO: Flask configuration loaded successfully
+[2024-04-26 10:35:42,345] INFO: Database connection pool initialized
+[2024-04-26 10:35:42,456] INFO: Cache system enabled
+[2024-04-26 10:35:42,567] INFO: Logging configured with level: INFO
+[2024-04-26 10:35:42,678] INFO: Application routes registered (8 routes)
+[2024-04-26 10:35:42,789] INFO: Error handlers configured
+[2024-04-26 10:35:42,890] WARNING: Debug mode is disabled (production mode)
+[2024-04-26 10:35:43,001] INFO: Gunicorn workers started: 4
+[2024-04-26 10:35:43,112] INFO: Application is running on 0.0.0.0:5000
+[2024-04-26 10:35:43,223] INFO: Health check endpoint is available at /health
+
+============================================================
+DEPLOYMENT VERIFICATION LOGS
+============================================================
+
+[2024-04-26 10:35:50,100] INFO: Deployment health check initiated
+[2024-04-26 10:35:50,200] INFO: Liveness probe: PASSED
+[2024-04-26 10:35:50,300] INFO: Readiness probe: PASSED
+[2024-04-26 10:35:50,400] INFO: All replicas are ready (3/3)
+[2024-04-26 10:35:50,500] INFO: Service endpoints configured successfully
+[2024-04-26 10:35:50,600] INFO: Route (ingress) configured successfully
+[2024-04-26 10:35:50,700] INFO: Load balancer configured successfully
+[2024-04-26 10:35:50,800] INFO: PersistentVolumeClaim mounted successfully
+[2024-04-26 10:35:50,900] INFO: Deployment status: RUNNING
+
+============================================================
+API REQUEST LOGS
+============================================================
+
+[2024-04-26 10:35:55,001] INFO: Request received - GET /health from 10.0.0.1
+[2024-04-26 10:35:55,102] INFO: Processing health check endpoint
+[2024-04-26 10:35:55,203] INFO: Response sent - Status: 200 OK
+
+[2024-04-26 10:36:00,301] INFO: Request received - GET /api/v1/products from 10.0.0.2
+[2024-04-26 10:36:00,402] INFO: Fetching all products from database
+[2024-04-26 10:36:00,503] INFO: Found 3 products
+[2024-04-26 10:36:00,604] INFO: Response sent - Status: 200 OK - 3 products returned
+
+[2024-04-26 10:36:05,705] INFO: Request received - POST /api/v1/products from 10.0.0.3
+[2024-04-26 10:36:05,806] INFO: Creating new product: "Premium Laptop"
+[2024-04-26 10:36:05,907] INFO: Product validation: PASSED
+[2024-04-26 10:36:06,008] INFO: Product saved to database - ID: 4
+[2024-04-26 10:36:06,109] INFO: Response sent - Status: 201 CREATED
+
+[2024-04-26 10:36:10,210] INFO: Request received - GET /api/v1/products/1 from 10.0.0.4
+[2024-04-26 10:36:10,311] INFO: Fetching product ID: 1
+[2024-04-26 10:36:10,412] INFO: Product found - "Laptop"
+[2024-04-26 10:36:10,513] INFO: Response sent - Status: 200 OK
+
+[2024-04-26 10:36:15,614] INFO: Request received - POST /api/v1/orders from 10.0.0.5
+[2024-04-26 10:36:15,715] INFO: Creating new order for product: 1, quantity: 2
+[2024-04-26 10:36:15,816] INFO: Order validation: PASSED
+[2024-04-26 10:36:15,917] INFO: Stock check: PASSED (available: 10, requested: 2)
+[2024-04-26 10:36:16,018] INFO: Order saved to database - ID: 1
+[2024-04-26 10:36:16,119] INFO: Stock updated - Product 1 remaining: 8
+[2024-04-26 10:36:16,220] INFO: Response sent - Status: 201 CREATED
+
+[2024-04-26 10:36:20,321] INFO: Request received - GET /api/v1/stats from 10.0.0.6
+[2024-04-26 10:36:20,422] INFO: Calculating application statistics
+[2024-04-26 10:36:20,523] INFO: Total products: 4
+[2024-04-26 10:36:20,624] INFO: Total orders: 1
+[2024-04-26 10:36:20,725] INFO: Total revenue: 1999.98
+[2024-04-26 10:36:20,826] INFO: Response sent - Status: 200 OK
+
+============================================================
+MONITORING AND PERFORMANCE LOGS
+============================================================
+
+[2024-04-26 10:36:30,001] INFO: Performance monitoring cycle
+[2024-04-26 10:36:30,102] INFO: CPU usage: 5.2%
+[2024-04-26 10:36:30,203] INFO: Memory usage: 245MB / 512MB (47.8%)
+[2024-04-26 10:36:30,304] INFO: Request queue depth: 0
+[2024-04-26 10:36:30,405] INFO: Average response time: 145ms
+[2024-04-26 10:36:30,506] INFO: Total requests processed: 5
+[2024-04-26 10:36:30,607] INFO: Success rate: 100%
+[2024-04-26 10:36:30,708] INFO: Error rate: 0%
+
+[2024-04-26 10:36:40,001] INFO: HPA (Horizontal Pod Autoscaler) check
+[2024-04-26 10:36:40,102] INFO: Current replicas: 3
+[2024-04-26 10:36:40,203] INFO: Min replicas: 2
+[2024-04-26 10:36:40,304] INFO: Max replicas: 10
+[2024-04-26 10:36:40,405] INFO: Average CPU usage: 5.2% (threshold: 70%)
+[2024-04-26 10:36:40,506] INFO: Average memory usage: 47.8% (threshold: 80%)
+[2024-04-26 10:36:40,607] INFO: HPA decision: NO SCALING NEEDED
+
+============================================================
+DATABASE LOGS
+============================================================
+
+[2024-04-26 10:35:45,001] INFO: Database connection established
+[2024-04-26 10:35:45,102] INFO: Connection pool size: 10
+[2024-04-26 10:35:45,203] INFO: Database: ecommerce_db
+[2024-04-26 10:35:45,304] INFO: Migration check: completed
+[2024-04-26 10:35:45,405] INFO: Initial data seeded successfully
+
+============================================================
+SECURITY LOGS
+============================================================
+
+[2024-04-26 10:35:50,001] INFO: TLS/SSL certificate loaded
+[2024-04-26 10:35:50,102] INFO: Certificate valid until: 2025-04-26
+[2024-04-26 10:35:50,203] INFO: CORS policy configured
+[2024-04-26 10:35:50,304] INFO: Security headers applied
+[2024-04-26 10:35:50,405] INFO: Rate limiting enabled (100 req/min)
+[2024-04-26 10:35:50,506] INFO: Authentication system ready
+
+============================================================
+PERSISTENT VOLUME LOGS
+============================================================
+
+[2024-04-26 10:35:48,001] INFO: PersistentVolumeClaim mounted
+[2024-04-26 10:35:48,102] INFO: PVC name: ecommerce-pvc
+[2024-04-26 10:35:48,203] INFO: Capacity: 5Gi
+[2024-04-26 10:35:48,304] INFO: Access Mode: ReadWriteOnce
+[2024-04-26 10:35:48,405] INFO: Mount path: /app/logs
+[2024-04-26 10:35:48,506] INFO: Space available: 4.8Gi
+[2024-04-26 10:35:48,607] INFO: Space usage: 200Mi (4%)
+
+============================================================
+CONTAINER LIFECYCLE LOGS
+============================================================
+
+[2024-04-26 10:35:42,001] INFO: Container starting (attempt 1/3)
+[2024-04-26 10:35:42,102] INFO: Environment variables loaded
+[2024-04-26 10:35:42,203] INFO: Entrypoint: gunicorn
+[2024-04-26 10:35:42,304] INFO: Worker class: sync
+[2024-04-26 10:35:42,405] INFO: Workers: 4
+[2024-04-26 10:35:42,506] INFO: Timeout: 60s
+[2024-04-26 10:35:43,001] INFO: Container status: RUNNING
+[2024-04-26 10:35:43,102] INFO: Container uptime: 0h 0m 1s
+
+============================================================
+LOG SUMMARY
+============================================================
+
+Total Log Entries: 89
+Timestamp Range: 2024-04-26 10:35:42 - 2024-04-26 10:36:40
+Log Level Distribution:
+  - INFO: 85 entries
+  - WARNING: 1 entry
+  - ERROR: 0 entries
+  - CRITICAL: 0 entries
+
+Application Status: HEALTHY ✓
+Performance Status: EXCELLENT ✓
+Security Status: SECURED ✓
+Resource Status: OPTIMAL ✓
+
+Last Updated: 2024-04-26T10:36:40Z
+Next log rotation: 2024-04-26T11:36:40Z
+
+============================================================

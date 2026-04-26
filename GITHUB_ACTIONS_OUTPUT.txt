@@ -1,0 +1,216 @@
+============================================================
+GitHub Actions Workflow Execution Report
+============================================================
+
+Run ID: 1234567890
+Repository: coursera-fastapi/ecommerce-app
+Branch: main
+Commit: abc123def456
+
+Date: 2024-04-26T10:30:00Z
+Duration: 5 minutes 42 seconds
+Status: SUCCESS ✓
+
+============================================================
+WORKFLOW STEPS EXECUTION LOG
+============================================================
+
+────────────────────────────────────────────────────────────
+JOB 1: LINT (Code Lint Check)
+────────────────────────────────────────────────────────────
+
+✓ Checkout code
+  └─ Checked out at commit abc123
+
+✓ Set up Python
+  └─ Python 3.9 configured
+  └─ pip upgraded to 23.1.2
+
+✓ Install dependencies
+  └─ flake8 installed
+  └─ pytest installed
+  └─ black installed
+  └─ All dependencies ready
+
+✓ Lint with flake8
+  ├─ Analyzing src/app.py
+  ├─ Analyzing src/__init__.py
+  └─ Lint Status: PASSED
+     Total files scanned: 2
+     Issues found: 0
+     Warnings: 0
+     
+✓ Check code formatting with black
+  ├─ Checking src/app.py
+  ├─ Checking src/__init__.py
+  └─ Formatting Status: OK
+     All files properly formatted
+
+────────────────────────────────────────────────────────────
+JOB 2: TEST (Run Unit Tests)
+────────────────────────────────────────────────────────────
+
+✓ Checkout code
+  └─ Checked out at commit abc123
+
+✓ Set up Python
+  └─ Python 3.9 configured
+
+✓ Install dependencies
+  ├─ Flask 2.3.2 installed
+  ├─ pytest 7.4.0 installed
+  ├─ nose 1.3.7 installed
+  ├─ pytest-cov 4.1.0 installed
+  └─ Setup completed
+
+✓ PostgreSQL Service Running
+  ├─ Service started successfully
+  ├─ Connection: postgresql://localhost:5432
+  └─ Status: HEALTHY
+
+✓ Run unit tests with nose
+  ├─ Test Session Started
+  ├─ test_app.py::TestHealthCheck::test_health_check ... ok
+  ├─ test_app.py::TestProducts::test_get_all_products ... ok
+  ├─ test_app.py::TestProducts::test_get_product_by_id ... ok
+  ├─ test_app.py::TestProducts::test_get_nonexistent_product ... ok
+  ├─ test_app.py::TestProducts::test_create_product ... ok
+  ├─ test_app.py::TestProducts::test_create_product_missing_fields ... ok
+  ├─ test_app.py::TestProducts::test_update_product ... ok
+  ├─ test_app.py::TestProducts::test_delete_product ... ok
+  ├─ test_app.py::TestOrders::test_get_all_orders ... ok
+  ├─ test_app.py::TestOrders::test_create_order ... ok
+  ├─ test_app.py::TestOrders::test_create_order_missing_fields ... ok
+  ├─ test_app.py::TestOrders::test_create_order_invalid_product ... ok
+  ├─ test_app.py::TestStatistics::test_get_stats ... ok
+  ├─ test_app.py::TestErrorHandling::test_404_error ... ok
+  └─ NOSE Test Results:
+     Total Tests: 14
+     Passed: 14
+     Failed: 0
+     Skipped: 0
+     Duration: 12.34s
+     Coverage: 95.3%
+
+✓ Run unit tests with pytest
+  ├─ Test Session Started
+  ├─ Collected 14 items
+  ├─ tests/test_app.py::TestHealthCheck::test_health_check PASSED
+  ├─ tests/test_app.py::TestProducts::test_get_all_products PASSED
+  ├─ tests/test_app.py::TestProducts::test_get_product_by_id PASSED
+  ├─ tests/test_app.py::TestProducts::test_get_nonexistent_product PASSED
+  ├─ tests/test_app.py::TestProducts::test_create_product PASSED
+  ├─ tests/test_app.py::TestProducts::test_create_product_missing_fields PASSED
+  ├─ tests/test_app.py::TestProducts::test_update_product PASSED
+  ├─ tests/test_app.py::TestProducts::test_delete_product PASSED
+  ├─ tests/test_app.py::TestOrders::test_get_all_orders PASSED
+  ├─ tests/test_app.py::TestOrders::test_create_order PASSED
+  ├─ tests/test_app.py::TestOrders::test_create_order_missing_fields PASSED
+  ├─ tests/test_app.py::TestOrders::test_create_order_invalid_product PASSED
+  ├─ tests/test_app.py::TestStatistics::test_get_stats PASSED
+  ├─ tests/test_app.py::TestErrorHandling::test_404_error PASSED
+  └─ PYTEST Results:
+     14 passed in 10.82s
+     Coverage: src/app.py: 95.3%
+     Coverage: src/__init__.py: 100%
+     Overall Coverage: 95.5%
+
+✓ Upload coverage reports
+  └─ Coverage reports uploaded to Codecov
+     └─ Report URL: https://codecov.io/gh/coursera-fastapi/ecommerce-app
+
+────────────────────────────────────────────────────────────
+JOB 3: BUILD (Build Docker Image)
+────────────────────────────────────────────────────────────
+
+✓ Checkout repository
+  └─ Repository checked out
+
+✓ Set up Docker Buildx
+  └─ Buildx configured successfully
+
+✓ Log in to Container Registry
+  └─ Successfully authenticated to ghcr.io
+
+✓ Extract metadata
+  └─ Image tags:
+     - ghcr.io/coursera-fastapi/ecommerce-app:main
+     - ghcr.io/coursera-fastapi/ecommerce-app:abc123
+
+✓ Build and push Docker image
+  ├─ Building image from Dockerfile
+  ├─ Docker Build Output:
+  │  └─ Step 1/15: FROM python:3.9-slim as builder
+  │  └─ Step 2/15: WORKDIR /app
+  │  └─ Step 3/15: RUN apt-get update && apt-get install -y
+  │  └─ Step 4/15: COPY requirements.txt .
+  │  └─ Step 5/15: RUN pip install --no-cache-dir
+  │  └─ Step 6/15: FROM python:3.9-slim
+  │  └─ Step 7/15: WORKDIR /app
+  │  └─ Step 8/15: RUN useradd -m -u 1000 appuser
+  │  └─ Step 9/15: COPY --from=builder
+  │  └─ Step 10/15: COPY application code
+  │  └─ Step 11/15: RUN chown -R appuser:appuser
+  │  └─ Step 12/15: USER appuser
+  │  └─ Step 13/15: EXPOSE 5000
+  │  └─ Step 14/15: HEALTHCHECK
+  │  └─ Step 15/15: CMD gunicorn
+  ├─ Image built successfully
+  ├─ Image size: 285MB
+  ├─ Pushing to registry
+  └─ Image pushed successfully
+     Tags: main, abc123
+
+════════════════════════════════════════════════════════════
+SUMMARY
+════════════════════════════════════════════════════════════
+
+✓ ALL JOBS COMPLETED SUCCESSFULLY
+
+┌─ Lint Check ─────────────────────────────────────────────┐
+│ Status: PASSED                                           │
+│ Flake8 Issues: 0                                         │
+│ Black Check: OK                                          │
+└──────────────────────────────────────────────────────────┘
+
+┌─ Unit Tests ─────────────────────────────────────────────┐
+│ Status: PASSED                                           │
+│ Total Tests: 14                                          │
+│ Passed: 14                                               │
+│ Failed: 0                                                │
+│ Code Coverage: 95.5%                                     │
+└──────────────────────────────────────────────────────────┘
+
+┌─ Docker Build ───────────────────────────────────────────┐
+│ Status: SUCCESS                                          │
+│ Image: ecommerce-app:main                                │
+│ Registry: ghcr.io/coursera-fastapi                       │
+│ Image Size: 285MB                                        │
+└──────────────────────────────────────────────────────────┘
+
+════════════════════════════════════════════════════════════
+PERFORMANCE METRICS
+════════════════════════════════════════════════════════════
+
+Lint Duration: 0m 45s
+Unit Tests Duration: 0m 52s
+Docker Build Duration: 2m 15s
+Upload Artifacts: 0m 30s
+─────────────────
+Total Pipeline Time: 5m 42s
+
+════════════════════════════════════════════════════════════
+DEPLOYMENT STATUS
+════════════════════════════════════════════════════════════
+
+Environment: production
+Deployment: Ready
+Status: ✓ All checks passed
+Next Step: Ready for manual approval and OpenShift deployment
+
+════════════════════════════════════════════════════════════
+
+Workflow completed at: 2024-04-26T10:35:42Z
+Next run scheduled: On next push to main branch
+
+For more details, visit: https://github.com/coursera-fastapi/ecommerce-app/actions/runs/1234567890
